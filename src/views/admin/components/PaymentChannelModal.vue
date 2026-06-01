@@ -168,6 +168,33 @@ const okpayConfig = reactive({
   display_name: '',
 })
 
+const huifuConfig = reactive({
+  gateway_url: 'https://api.huifu.com',
+  sys_id: '',
+  product_id: 'PAY_UNION',
+  huifu_id: '',
+  acct_id: '',
+  private_key: '',
+  platform_public_key: '',
+  notify_url: 'https://shop.open-nb.com/api/v1/payments/callback',
+  return_url: 'https://shop.open-nb.com/pay',
+  trans_type: '',
+  usage_type: '',
+  pre_order_type: '1',
+  time_expire: '300',
+  delay_acct_flag: 'N',
+  multi_pay_way_flag: '',
+  acct_split_bunch: '',
+  project_title: '',
+  project_id: '',
+  callback_url: 'https://shop.open-nb.com/pay',
+  hosting_data: '',
+  biz_info: '',
+  fee_sign: '',
+  target_currency: '',
+  exchange_rate: '',
+})
+
 const epayChannelOptions = [
   { value: 'wechat', label: 'admin.paymentChannels.channelTypes.wechat' },
   { value: 'alipay', label: 'admin.paymentChannels.channelTypes.alipay' },
@@ -190,6 +217,12 @@ const bepusdtChannelOptions = [
 const okpayChannelOptions = [
   { value: 'usdt', label: 'admin.paymentChannels.channelTypes.usdt' },
   { value: 'trx', label: 'admin.paymentChannels.channelTypes.trx' },
+]
+
+const huifuChannelOptions = [
+  { value: 'cashier', label: '斗拱收银台' },
+  { value: 'alipay', label: 'admin.paymentChannels.channelTypes.alipay' },
+  { value: 'wechat', label: 'admin.paymentChannels.channelTypes.wechat' },
 ]
 
 const channelOptions = [
@@ -231,6 +264,9 @@ const formChannelOptions = computed(() => {
   if (form.provider_type === 'okpay') {
     return okpayChannelOptions
   }
+  if (form.provider_type === 'huifu') {
+    return huifuChannelOptions
+  }
   return channelOptions
 })
 
@@ -262,6 +298,9 @@ const interactionModeOptions = computed(() => {
       { value: 'qr', label: 'admin.paymentChannels.interactionModes.qr' },
       { value: 'redirect', label: 'admin.paymentChannels.interactionModes.redirect' },
     ]
+  }
+  if (form.provider_type === 'huifu') {
+    return [{ value: 'redirect', label: 'admin.paymentChannels.interactionModes.redirect' }]
   }
   if (form.provider_type === 'official' && form.channel_type === 'paypal') {
     return [{ value: 'redirect', label: 'admin.paymentChannels.interactionModes.redirect' }]
@@ -404,6 +443,33 @@ const resetOkpayConfig = () => {
   okpayConfig.display_name = ''
 }
 
+const resetHuifuConfig = () => {
+  huifuConfig.gateway_url = 'https://api.huifu.com'
+  huifuConfig.sys_id = ''
+  huifuConfig.product_id = 'PAY_UNION'
+  huifuConfig.huifu_id = ''
+  huifuConfig.acct_id = ''
+  huifuConfig.private_key = ''
+  huifuConfig.platform_public_key = ''
+  huifuConfig.notify_url = 'https://shop.open-nb.com/api/v1/payments/callback'
+  huifuConfig.return_url = 'https://shop.open-nb.com/pay'
+  huifuConfig.trans_type = ''
+  huifuConfig.usage_type = ''
+  huifuConfig.pre_order_type = '1'
+  huifuConfig.time_expire = '300'
+  huifuConfig.delay_acct_flag = 'N'
+  huifuConfig.multi_pay_way_flag = ''
+  huifuConfig.acct_split_bunch = ''
+  huifuConfig.project_title = ''
+  huifuConfig.project_id = ''
+  huifuConfig.callback_url = 'https://shop.open-nb.com/pay'
+  huifuConfig.hosting_data = ''
+  huifuConfig.biz_info = ''
+  huifuConfig.fee_sign = ''
+  huifuConfig.target_currency = ''
+  huifuConfig.exchange_rate = ''
+}
+
 const resetAllConfigs = () => {
   resetEpayConfig()
   resetPaypalConfig()
@@ -414,6 +480,7 @@ const resetAllConfigs = () => {
   resetEpusdtConfig()
   resetTokenpayConfig()
   resetOkpayConfig()
+  resetHuifuConfig()
 }
 
 // --- Apply functions ---
@@ -526,6 +593,34 @@ const applyOkpayConfig = (raw: Record<string, unknown>) => {
   okpayConfig.return_url = String(raw.return_url || '')
   okpayConfig.callback_url = String(raw.callback_url || '')
   okpayConfig.display_name = String(raw.display_name || '')
+}
+
+const applyHuifuConfig = (raw: Record<string, unknown>) => {
+  huifuConfig.gateway_url = String(raw.gateway_url || 'https://api.huifu.com')
+  huifuConfig.sys_id = String(raw.sys_id || '')
+  huifuConfig.product_id = String(raw.product_id || 'PAY_UNION')
+  huifuConfig.huifu_id = String(raw.huifu_id || '')
+  huifuConfig.acct_id = String(raw.acct_id || '')
+  huifuConfig.private_key = String(raw.private_key || '')
+  huifuConfig.platform_public_key = String(raw.platform_public_key || '')
+  huifuConfig.notify_url = String(raw.notify_url || '')
+  huifuConfig.return_url = String(raw.return_url || '')
+  huifuConfig.trans_type = String(raw.trans_type || '')
+  huifuConfig.usage_type = String(raw.usage_type || '')
+  huifuConfig.pre_order_type = String(raw.pre_order_type || '1')
+  huifuConfig.time_expire = String(raw.time_expire || '300')
+  huifuConfig.delay_acct_flag = String(raw.delay_acct_flag || 'N')
+  huifuConfig.multi_pay_way_flag = String(raw.multi_pay_way_flag || '')
+  huifuConfig.acct_split_bunch = typeof raw.acct_split_bunch === 'object' && raw.acct_split_bunch !== null ? JSON.stringify(raw.acct_split_bunch, null, 2) : String(raw.acct_split_bunch || '')
+  const hostingData = raw.hosting_data && typeof raw.hosting_data === 'object' && !Array.isArray(raw.hosting_data) ? raw.hosting_data as Record<string, unknown> : {}
+  huifuConfig.project_title = String(raw.project_title || hostingData.project_title || '')
+  huifuConfig.project_id = String(raw.project_id || hostingData.project_id || '')
+  huifuConfig.callback_url = String(raw.callback_url || hostingData.callback_url || raw.return_url || 'https://shop.open-nb.com/pay')
+  huifuConfig.hosting_data = raw.hosting_data && typeof raw.hosting_data === 'object' && raw.hosting_data !== null ? JSON.stringify(raw.hosting_data, null, 2) : String(raw.hosting_data || '')
+  huifuConfig.biz_info = typeof raw.biz_info === 'object' && raw.biz_info !== null ? JSON.stringify(raw.biz_info, null, 2) : String(raw.biz_info || '')
+  huifuConfig.fee_sign = String(raw.fee_sign || '')
+  huifuConfig.target_currency = String(raw.target_currency || '')
+  huifuConfig.exchange_rate = String(raw.exchange_rate || '')
 }
 
 // --- Build functions ---
@@ -726,6 +821,52 @@ const buildOkpayConfig = () => {
   return config
 }
 
+const buildHuifuConfig = () => {
+  const config: Record<string, unknown> = {}
+  const setIfNotEmpty = (key: string, value: string) => {
+    const trimmed = String(value || '').trim()
+    if (trimmed !== '') {
+      config[key] = trimmed
+    }
+  }
+  const setJSONOrStringIfNotEmpty = (key: string, value: string) => {
+    const trimmed = String(value || '').trim()
+    if (trimmed === '') {
+      return
+    }
+    try {
+      config[key] = JSON.parse(trimmed)
+    } catch {
+      config[key] = trimmed
+    }
+  }
+  setIfNotEmpty('gateway_url', huifuConfig.gateway_url)
+  setIfNotEmpty('sys_id', huifuConfig.sys_id)
+  setIfNotEmpty('product_id', huifuConfig.product_id)
+  setIfNotEmpty('huifu_id', huifuConfig.huifu_id)
+  setIfNotEmpty('acct_id', huifuConfig.acct_id)
+  setIfNotEmpty('private_key', huifuConfig.private_key)
+  setIfNotEmpty('platform_public_key', huifuConfig.platform_public_key)
+  setIfNotEmpty('notify_url', huifuConfig.notify_url)
+  setIfNotEmpty('return_url', huifuConfig.return_url)
+  setIfNotEmpty('trans_type', huifuConfig.trans_type)
+  setIfNotEmpty('usage_type', huifuConfig.usage_type)
+  setIfNotEmpty('pre_order_type', huifuConfig.pre_order_type)
+  setIfNotEmpty('time_expire', huifuConfig.time_expire)
+  setIfNotEmpty('delay_acct_flag', huifuConfig.delay_acct_flag)
+  setIfNotEmpty('multi_pay_way_flag', huifuConfig.multi_pay_way_flag)
+  setJSONOrStringIfNotEmpty('acct_split_bunch', huifuConfig.acct_split_bunch)
+  setIfNotEmpty('project_title', huifuConfig.project_title)
+  setIfNotEmpty('project_id', huifuConfig.project_id)
+  setIfNotEmpty('callback_url', huifuConfig.callback_url)
+  setJSONOrStringIfNotEmpty('hosting_data', huifuConfig.hosting_data)
+  setJSONOrStringIfNotEmpty('biz_info', huifuConfig.biz_info)
+  setIfNotEmpty('fee_sign', huifuConfig.fee_sign)
+  setIfNotEmpty('target_currency', huifuConfig.target_currency)
+  setIfNotEmpty('exchange_rate', huifuConfig.exchange_rate)
+  return config
+}
+
 // --- Watchers for provider_type / channel_type ---
 
 watch(
@@ -758,6 +899,11 @@ watch(
       const allowed = okpayChannelOptions.map((option) => option.value)
       if (!allowed.includes(form.channel_type)) {
         form.channel_type = allowed[0] || 'usdt'
+      }
+    } else if (value === 'huifu') {
+      const allowed = huifuChannelOptions.map((option) => option.value)
+      if (!allowed.includes(form.channel_type)) {
+        form.channel_type = allowed[0] || 'cashier'
       }
     } else if (value === 'tokenpay') {
       form.channel_type = 'usdt'
@@ -859,6 +1005,7 @@ watch(
           applyEpusdtConfig(channel.config_json)
           applyTokenpayConfig(channel.config_json)
           applyOkpayConfig(channel.config_json)
+          applyHuifuConfig(channel.config_json)
         } else {
           resetAllConfigs()
         }
@@ -950,6 +1097,13 @@ const handleSubmit = async () => {
       ...configJson,
       ...buildOkpayConfig(),
     }
+  } else if (form.provider_type === 'huifu') {
+    delete configJson.target_currency
+    delete configJson.exchange_rate
+    configJson = {
+      ...configJson,
+      ...buildHuifuConfig(),
+    }
   }
 
   const payload = {
@@ -1019,6 +1173,7 @@ const closeModal = () => {
                 <SelectItem value="epusdt">{{ t('admin.paymentChannels.providerTypes.epusdt') }}</SelectItem>
                 <SelectItem value="okpay">{{ t('admin.paymentChannels.providerTypes.okpay') }}</SelectItem>
                 <SelectItem value="tokenpay">{{ t('admin.paymentChannels.providerTypes.tokenpay') }}</SelectItem>
+                <SelectItem value="huifu">斗拱支付</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -1488,6 +1643,109 @@ const closeModal = () => {
             </div>
           </div>
           <div class="mt-3 text-xs text-muted-foreground">{{ t('admin.paymentChannels.modal.okpayHint') }}</div>
+        </div>
+
+        <div v-if="form.provider_type === 'huifu'" class="min-w-0 rounded-xl border border-border bg-muted/20 p-4 overflow-hidden">
+          <div class="text-sm font-semibold text-foreground mb-3">斗拱/汇付支付配置</div>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
+            <div class="min-w-0 md:col-span-2">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">网关地址</label>
+              <Input v-model="huifuConfig.gateway_url" placeholder="https://api.huifu.com" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">sys_id</label>
+              <Input v-model="huifuConfig.sys_id" placeholder="系统号" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">product_id</label>
+              <Input v-model="huifuConfig.product_id" placeholder="PAY_UNION" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">huifu_id</label>
+              <Input v-model="huifuConfig.huifu_id" placeholder="商户号/汇付ID" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">acct_id（可选）</label>
+              <Input v-model="huifuConfig.acct_id" placeholder="结算账户号，不需要可留空" />
+            </div>
+            <div class="min-w-0 md:col-span-2">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">商户私钥 private_key</label>
+              <Textarea v-model="huifuConfig.private_key" rows="4" placeholder="-----BEGIN PRIVATE KEY-----" />
+            </div>
+            <div class="min-w-0 md:col-span-2">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">汇付平台公钥 platform_public_key</label>
+              <Textarea v-model="huifuConfig.platform_public_key" rows="4" placeholder="-----BEGIN PUBLIC KEY-----" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">异步通知地址 notify_url</label>
+              <Input v-model="huifuConfig.notify_url" placeholder="https://shop.open-nb.com/api/v1/payments/callback" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">同步返回地址 return_url</label>
+              <Input v-model="huifuConfig.return_url" placeholder="https://shop.open-nb.com/pay" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">交易类型 trans_type</label>
+              <Input v-model="huifuConfig.trans_type" placeholder="留空进收银台，或 A_JSAPI,T_JSAPI" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">usage_type</label>
+              <Input v-model="huifuConfig.usage_type" placeholder="1" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">pre_order_type</label>
+              <Input v-model="huifuConfig.pre_order_type" placeholder="1" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">订单有效期 time_expire（秒）</label>
+              <Input v-model="huifuConfig.time_expire" placeholder="300" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">delay_acct_flag（可选）</label>
+              <Input v-model="huifuConfig.delay_acct_flag" placeholder="按斗拱后台要求填写" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">multi_pay_way_flag（可选）</label>
+              <Input v-model="huifuConfig.multi_pay_way_flag" placeholder="按斗拱后台要求填写" />
+            </div>
+            <div class="min-w-0 md:col-span-2">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">acct_split_bunch（可选 JSON）</label>
+              <Textarea v-model="huifuConfig.acct_split_bunch" rows="3" placeholder='例如 {"acct_infos":[{"huifu_id":"6666000111546360","div_amt":"0.08"}]}' />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">fee_sign（可选）</label>
+              <Input v-model="huifuConfig.fee_sign" placeholder="手续费承担标识" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">项目名称 project_title</label>
+              <Input v-model="huifuConfig.project_title" placeholder="你的项目名" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">项目 ID project_id</label>
+              <Input v-model="huifuConfig.project_id" placeholder="汇付项目ID" />
+            </div>
+            <div class="min-w-0 md:col-span-2">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">收银台回跳地址 callback_url</label>
+              <Input v-model="huifuConfig.callback_url" placeholder="https://shop.open-nb.com/pay" />
+            </div>
+            <div class="min-w-0 md:col-span-2">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">hosting_data 额外 JSON（可选）</label>
+              <Textarea v-model="huifuConfig.hosting_data" rows="3" placeholder='例如 {"extra_key":"extra_value"}' />
+            </div>
+            <div class="min-w-0 md:col-span-2">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">biz_info（可选 JSON）</label>
+              <Textarea v-model="huifuConfig.biz_info" rows="3" placeholder="按斗拱后台要求填写" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">目标币种（可选）</label>
+              <Input v-model="huifuConfig.target_currency" placeholder="默认 CNY" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-muted-foreground mb-1.5">汇率（可选）</label>
+              <Input v-model="huifuConfig.exchange_rate" placeholder="默认不换汇" />
+            </div>
+          </div>
+          <div class="mt-3 text-xs text-muted-foreground">H5/PC 统一收款建议渠道类型选“斗拱收银台”，交互方式选 redirect，pre_order_type 填 1，trans_type 留空或填写多个支付类型以进入收银台；如汇付后台要求项目信息，请填写 project_title、project_id、callback_url。</div>
         </div>
 
         <div>
